@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pescadores en el Mar Digital - El Gran Quiz</title>
+    <!-- Tailwind CSS para el diseño responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter para un diseño limpio y moderno -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome para los iconos de pesca y gamificación -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bottle: {
+                            50: '#f2f8f5',
+                            100: '#e1efe8',
+                            200: '#c5dfd4',
+                            500: '#1b4d3e', // Verde botella medio
+                            800: '#0d3a2b', // Verde botella oscuro
+                            900: '#062c1f', // Verde botella ultra profundo
+                        },
+                        gold: {
+                            100: '#fcf6db',
+                            400: '#e5c158',
+                            500: '#d4af37', // Dorado clásico
+                            600: '#b08d26',
+                        },
+                        sand: {
+                            50: '#fdfbf7',
+                            100: '#f5f1e6',
+                            200: '#e9e3d0',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 15px rgba(212, 175, 55, 0.4)',
+                        'glow-green': '0 0 15px rgba(27, 77, 62, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #062c1f;
+            background-image: radial-gradient(circle at 50% 120%, #1b4d3e 0%, #062c1f 80%);
+            min-height: 100vh;
+        }
+        
+        /* Animación para sacudir en caso de error */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .shake-animation {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* Oleaje animado decorativo */
+        .wave {
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,42.4V0Z" fill="%231b4d3e" opacity="0.15"/></svg>');
+            background-size: cover;
+        }
+
+        /* Pulsación dorada para elementos interactivos destacados */
+        @keyframes gold-pulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(212, 175, 55, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.9); }
+        }
+        .pulse-gold {
+            animation: gold-pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="text-sand-50 flex flex-col justify-between overflow-x-hidden selection:bg-gold-500 selection:text-bottle-900">
+
+    <!-- Header principal -->
+    <header class="border-b border-bottle-500/30 bg-bottle-900/80 backdrop-blur-md sticky top-0 z-50 py-4 px-6">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-gold-500 to-gold-400 p-2.5 rounded-xl shadow-glow">
+                    <i class="fa-solid fa-anchor text-bottle-900 text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold tracking-tight text-gold-500 text-lg sm:text-xl">DUC IN ALTUM</h1>
+                    <p class="text-[10px] text-sand-200/60 uppercase tracking-widest font-semibold">Pescadores en el Mar Digital (Lucas 5, 5)</p>
+                </div>
+            </div>
+            
+            <!-- Indicador de volumen / efectos interactivos -->
+            <button onclick="toggleSound()" id="soundBtn" class="bg-bottle-800 border border-bottle-500/40 hover:border-gold-500 text-sand-100 hover:text-gold-500 p-2.5 rounded-lg transition-all duration-300 flex items-center space-x-2" title="Activar/Desactivar Sonido">
+                <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                <span class="text-xs font-semibold hidden sm:inline">Sonido</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de la App -->
+    <main class="flex-grow flex items-center justify-center py-8 px-4 relative z-10">
+        
+        <!-- Oleaje estético de fondo -->
+        <div class="absolute bottom-0 left-0 right-0 h-48 wave pointer-events-none z-0"></div>
+
+        <!-- Tarjeta del Quiz Interactiva -->
+        <div id="quiz-card" class="w-full max-w-2xl bg-gradient-to-b from-bottle-800/95 to-bottle-900/95 border border-bottle-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden backdrop-blur-md z-10 transition-all duration-300">
+            
+            <!-- Decoraciones estéticas de redes y pesca -->
+            <div class="absolute -top-12 -right-12 w-32 h-32 bg-gold-500/5 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-bottle-500/20 rounded-full blur-2xl pointer-events-none"></div>
+
+            <!-- PANTALLA DE INICIO (WELCOME SCREEN) -->
+            <div id="welcome-screen" class="space-y-6">
+                <div class="text-center space-y-4">
+                    <span class="inline-block bg-bottle-500/40 border border-gold-500/30 text-gold-400 text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-wider">
+                        Edición Desafío Algorítmico 2026
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                        ¿Estás listo para echar la red en el <span class="text-gold-500 underline decoration-wavy decoration-bottle-500">Mar Digital</span>?
+                    </h2>
+                    <p class="text-sand-100/80 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
+                        No se trata de un juego de niños. Este test de alta dificultad analiza casos reales de evangelización, algoritmos de retención y la teología de la presencia encarnada <strong>"Onlife"</strong>. ¡Demuestra que eres un verdadero Timonel de Almas!
+                    </p>
+                </div>
+
+                <!-- Resumen de reglas -->
+                <div class="bg-bottle-900/60 rounded-2xl border border-bottle-500/20 p-4 space-y-3 text-sm max-w-md mx-auto">
+                    <div class="flex items-center space-x-3 text-gold-400">
+                        <i class="fa-solid fa-heart-crack text-base"></i>
+                        <span class="font-semibold text-sand-100">Vidas de Pesca:</span>
+                        <span class="text-sand-200">Tienes 3 anzuelos. Un error grave y perderás uno.</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-gold-400">
+                        <i class="fa-solid fa-chart-line text-base"></i>
+                        <span class="font-semibold text-sand-100">Casos Complejos:</span>
+                        <span class="text-sand-200">10 preguntas basadas en métricas eclesiales reales de 2026.</span>
+                    </div>
+                </div>
+
+                <div class="text-center pt-4">
+                    <button onclick="startQuiz()" class="pulse-gold bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-bottle-900 font-bold px-8 py-4 rounded-xl text-lg transition-all duration-300 transform hover:scale-[1.03] shadow-glow flex items-center justify-center space-x-2 mx-auto">
+                        <span>Lanzar la Red (Iniciar)</span>
+                        <i class="fa-solid fa-ship"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANTALLA DE PREGUNTAS (QUESTION SCREEN - HIDDEN BY DEFAULT) -->
+            <div id="question-screen" class="hidden space-y-6">
+                <!-- Barra de Estado Superior -->
+                <div class="flex items-center justify-between text-xs sm:text-sm font-semibold border-b border-bottle-500/20 pb-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sand-200">Progreso:</span>
+                        <span class="text-gold-500 font-bold" id="question-counter">1 / 10</span>
+                    </div>
+                    <!-- Vidas en forma de anzuelos -->
+                    <div class="flex items-center space-x-1.5" id="lives-container">
+                        <span class="text-sand-200 mr-1">Vidas:</span>
+                        <i class="fa-solid fa-fish text-gold-500 animate-pulse"></i>
+                        <i class="fa-solid fa-fish text-gold-500 animate-pulse"></i>
+                        <i class="fa-solid fa-fish text-gold-500 animate-pulse"></i>
+                    </div>
+                </div>
+
+                <!-- Barra de progreso visual -->
+                <div class="w-full bg-bottle-900 rounded-full h-2.5 border border-bottle-500/20 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-gold-500 to-emerald-400 h-full w-0 transition-all duration-500 ease-out"></div>
+                </div>
+
+                <!-- Enunciado de la Pregunta / Caso de Estudio -->
+                <div class="space-y-3">
+                    <span class="text-xs uppercase font-extrabold tracking-widest text-gold-500/90 block" id="question-tag">Análisis Algorítmico</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-white leading-snug" id="question-text">
+                        Cargando caso de estudio pastoral...
+                    </h3>
+                </div>
+
+                <!-- Opciones de Respuesta -->
+                <div class="space-y-3" id="options-container">
+                    <!-- Las opciones se generarán dinámicamente con JS -->
+                </div>
+
+                <!-- Feedback interactivo (Explicación detallada) -->
+                <div id="feedback-panel" class="hidden rounded-2xl border p-4 sm:p-5 transition-all duration-300 transform scale-95 opacity-0">
+                    <div class="flex items-start space-x-3">
+                        <div id="feedback-icon" class="p-2 rounded-lg text-white mt-1">
+                            <!-- Icono dinámico -->
+                        </div>
+                        <div class="space-y-1">
+                            <h4 id="feedback-title" class="font-bold text-base">Resultado del Análisis</h4>
+                            <p id="feedback-text" class="text-sm text-sand-100/95 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextQuestion()" class="bg-gold-500 hover:bg-gold-400 text-bottle-900 font-bold px-5 py-2 rounded-lg text-sm transition-all duration-300 shadow-md flex items-center space-x-1.5">
+                            <span id="next-btn-text">Siguiente Pregunta</span>
+                            <i class="fa-solid fa-circle-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANTALLA DE RESULTADOS (RESULTS SCREEN - HIDDEN BY DEFAULT) -->
+            <div id="results-screen" class="hidden space-y-6 text-center">
+                <div class="relative py-4">
+                    <div id="trophy-container" class="w-24 h-24 mx-auto bg-gradient-to-tr from-gold-500 to-gold-300 rounded-full flex items-center justify-center shadow-glow mb-4">
+                        <i id="final-icon" class="fa-solid fa-trophy text-bottle-900 text-4xl"></i>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-white">Análisis de Red Completado</h2>
+                    <p class="text-gold-500 text-sm font-bold uppercase tracking-widest mt-1" id="rank-title">Timonel Digital de Almas</p>
+                </div>
+
+                <!-- Estadísticas analíticas -->
+                <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto">
+                    <div class="bg-bottle-900/60 border border-bottle-500/20 p-4 rounded-xl">
+                        <div class="text-[10px] text-sand-200/60 uppercase tracking-wider font-semibold">Almas Pescadas</div>
+                        <div class="text-2xl font-black text-gold-500" id="final-score">0 / 10</div>
+                    </div>
+                    <div class="bg-bottle-900/60 border border-bottle-500/20 p-4 rounded-xl">
+                        <div class="text-[10px] text-sand-200/60 uppercase tracking-wider font-semibold">Tasa de Conversión</div>
+                        <div class="text-2xl font-black text-emerald-400" id="final-percentage">0%</div>
+                    </div>
+                </div>
+
+                <p id="rank-description" class="text-sm text-sand-100/95 max-w-md mx-auto leading-relaxed">
+                    Evaluación final del departamento pastoral de pesca digital de la diócesis.
+                </p>
+
+                <!-- Botones de Acción final -->
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-3 pt-4">
+                    <button onclick="restartQuiz()" class="w-full sm:w-auto bg-bottle-500 hover:bg-bottle-200 hover:text-bottle-900 text-white font-bold px-6 py-3 rounded-xl transition-all duration-300 flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Intentar de Nuevo</span>
+                    </button>
+                    <button onclick="shareResult()" class="w-full sm:w-auto bg-gold-500 hover:bg-gold-400 text-bottle-900 font-bold px-6 py-3 rounded-xl transition-all duration-300 shadow-glow flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span>Copiar Resultados</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer de créditos -->
+    <footer class="border-t border-bottle-500/30 bg-bottle-900/90 py-4 px-6 relative z-10 text-center text-xs text-sand-200/60">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div>
+                <span>"Duc in Altum... bogad mar adentro, y echad vuestras redes para pescar." - Lucas 5, 4</span>
+            </div>
+            <div class="font-medium text-gold-500">
+                Evangelización & Algoritmia 2026
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- MOTOR DE AUDIO SINTETIZADO (Web Audio API) ---
+        let audioCtx = null;
+        let isSoundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!isSoundEnabled) return;
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'success') {
+                // Tono alegre ascendente (Do - Mi - Sol)
+                const now = audioCtx.currentTime;
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'error') {
+                // Tono grave disonante descendente
+                const now = audioCtx.currentTime;
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now); // A3
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.3); // A2
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'victory') {
+                // Fanfarria triunfal final
+                const now = audioCtx.currentTime;
+                const freqs = [523.25, 659.25, 783.99, 1046.50]; // Acorde C mayor expandido
+                freqs.forEach((freq, idx) => {
+                    const oscNode = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    oscNode.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    oscNode.type = 'sine';
+                    oscNode.frequency.setValueAtTime(freq, now + (idx * 0.08));
+                    gainNode.gain.setValueAtTime(0.1, now + (idx * 0.08));
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.6 + (idx * 0.05));
+                    oscNode.start(now + (idx * 0.08));
+                    oscNode.stop(now + 0.6 + (idx * 0.05));
+                });
+            } else if (type === 'defeat') {
+                // Melodía triste descendente
+                const now = audioCtx.currentTime;
+                const freqs = [329.63, 311.13, 293.66, 261.63];
+                freqs.forEach((freq, idx) => {
+                    const oscNode = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    oscNode.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                    oscNode.type = 'sine';
+                    oscNode.frequency.setValueAtTime(freq, now + (idx * 0.15));
+                    gainNode.gain.setValueAtTime(0.12, now + (idx * 0.15));
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.5 + (idx * 0.15));
+                    oscNode.start(now + (idx * 0.15));
+                    oscNode.stop(now + 0.5 + (idx * 0.15));
+                });
+            }
+        }
+
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const text = document.querySelector('#soundBtn span');
+            if (isSoundEnabled) {
+                icon.className = 'fa-solid fa-volume-high';
+                text.textContent = 'Sonido';
+                initAudio();
+                playSound('success');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark';
+                text.textContent = 'Mutado';
+            }
+        }
+
+        // --- BASE DE DATOS DE PREGUNTAS (CASOS PASTORALES DIFICULTADOS) ---
+        const quizData = [
+            {
+                tag: "Teología de la Presencia",
+                question: "Caso 1: El equipo de pastoral presencial debate si la evangelización de redes debe limitarse a promover los horarios del templo físico. Al analizar la teología pastoral digital, ¿qué significa encarnar el mandato de 'remar mar adentro' en el entorno 'Onlife'?",
+                options: [
+                    {
+                        text: "A) Desconectar gradualmente a los feligreses del territorio real para construir una feligresía 100% inmersiva en el metaverso de forma exclusiva.",
+                        correct: false
+                    },
+                    {
+                        text: "B) Reconocer que lo digital no es un medio ficticio o utilitario, sino un espacio existencial indivisible donde se cruza la vida real y habitan personas reales, obligándonos a encarnar y pastorear allí.",
+                        correct: true
+                    },
+                    {
+                        text: "C) Limitar las publicaciones a agendas visuales o paisajes bíblicos que generen descanso estético sin involucrarse en interacciones humanas directas.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. El término 'Onlife' define la fusión indivisible de las realidades virtuales y físicas. Remar mar adentro significa no ver el espacio digital solo como un mural de anuncios parroquiales, sino como un territorio real que exige un encuentro profundo, encarnado y transformador con las personas allí conectadas."
+            },
+            {
+                tag: "Algoritmia y Comunidad",
+                question: "Caso 2: La pastoral de comunicaciones de una parroquia invierte días produciendo un video juvenil excelente, pero al publicarlo a las dos horas tiene apenas un 1% de interacción de su base de fieles. ¿Por qué se argumenta que las redes están vacías sin un equipo de colaboradores entrenado?",
+                options: [
+                    {
+                        text: "A) Debido a bloqueos manuales que la red social impone a contenidos religiosos que superan los 2 minutos de duración.",
+                        correct: false
+                    },
+                    {
+                        text: "B) Debido a que el alcance orgánico base está por debajo del 26%; sin un equipo inmediato de colaboradores que comenten y compartan, los filtros algorítmicos consideran inútil el post y frenan su distribución.",
+                        correct: true
+                    },
+                    {
+                        text: "C) Porque los servidores de la plataforma desactivan de inmediato el rendimiento de cualquier post eclesial a menos que pague publicidad forzada.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. En los sistemas de audición algorítmica actuales, el alcance orgánico inicial es sumamente restrictivo. El papel del 'equipo de colaboradores' es actuar como catalizadores (nodos de resonancia), interactuando en los primeros minutos para validar la relevancia del contenido y obligar a la plataforma a expandir la red de distribución."
+            },
+            {
+                tag: "Estrategia Misionera",
+                question: "Caso 3: El párroco celebra alegremente que un Reel gracioso donde los catequistas parodian una tendencia actual sumó 100,000 visitas. Sin embargo, en la pastoral juvenil no ha ingresado nadie nuevo y no hay interacción de fe. En la visión de 'Duc in Altum', ¿dónde reside la verdadera captura?",
+                options: [
+                    {
+                        text: "A) En estructurar embudos de monetización que conviertan ese tráfico efímero en ingresos recurrentes para la remodelación del templo.",
+                        correct: false
+                    },
+                    {
+                        text: "B) En pescar almas y voluntades reales mediante procesos de conversión y acompañamiento personal, en lugar de conformarse con métricas de vanidad que inflan el ego de la cuenta.",
+                        correct: true
+                    },
+                    {
+                        text: "C) En competir directamente con creadores de contenido de entretenimiento secular para posicionarse como el canal católico número uno de la región.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. Las reproducciones y 'likes' masivos son solo 'sombras' si no derivan en una conversión del corazón o en un puente hacia el encuentro. La verdadera captura evangélica busca personas, no clics fugaces."
+            },
+            {
+                tag: "Optimización Orgánica",
+                question: "Caso 4: Estás diseñando un carrusel pedagógico sobre el perdón para Instagram. Para maximizar las señales de distribución algorítmicas de 2026, ¿hacia qué acción prioritaria deberías dirigir la llamada a la acción (CTA) de la última diapositiva?",
+                options: [
+                    {
+                        text: "A) Solicitar un 'Me gusta' masivo escribiendo 'Dale Like' de forma parpadeante en la imagen.",
+                        correct: false
+                    },
+                    {
+                        text: "B) Incentivar a los fieles a compartir el contenido por Mensajes Directos (Sends/DMs), ya que esta señal de conexión directa vale de 3 a 5 veces más para la escala del post.",
+                        correct: true
+                    },
+                    {
+                        text: "C) Indicar que guarden un silencio contemplativo y cierren la aplicación inmediatamente para meditar el texto sin interactuar.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. En los algoritmos actuales, el envío privado (Share/DM) es el indicador de mayor valor estructural. Indica que la publicación fue tan profunda o útil que el usuario decidió iniciar una conversación personal con un amigo o familiar a través de ella."
+            },
+            {
+                tag: "Conexión Humana",
+                question: "Caso 5: Para mejorar la interacción de una publicación parroquial sobre el voluntariado, el equipo decide coordinar comentarios. ¿Qué tipo de acción en comentarios genera el nudo más fuerte y resiliente en el ecosistema digital?",
+                options: [
+                    {
+                        text: "A) Copiar y pegar de forma masiva secuencias de emojis de oraciones, fuego y banderas para engañar al filtro de spam.",
+                        correct: false
+                    },
+                    {
+                        text: "B) Redactar comentarios humanos complejos de 3 o más oraciones que expresen un testimonio o formulen una pregunta de debate valioso.",
+                        correct: true
+                    },
+                    {
+                        text: "C) Responder apresuradamente con frases estándar como 'Excelente publicación', 'Amén' o 'Gracias por compartir' de manera automatizada.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. El procesamiento de lenguaje natural (NLP) detecta comentarios genéricos de una palabra o de puros emojis como de 'bajo valor' o de posibles bots. Comentarios sustanciales (más de 3 oraciones) invitan a un diálogo real, aumentan el tiempo de permanencia de los usuarios y multiplican exponencialmente el valor de red."
+            },
+            {
+                tag: "Ventana Crítica",
+                question: "Caso 6: Tienes listo un comunicado muy importante de tu diócesis. Decides publicarlo sin avisar a nadie a las 11:30 PM cuando tu comunidad está durmiendo. Al día siguiente notas que el post está prácticamente muerto. ¿Qué ley vital del ecosistema digital has ignorado?",
+                options: [
+                    {
+                        text: "A) La ventana de la Velocidad de Interacción: el algoritmo juzga la relevancia del post en los primeros 15-30 minutos, penalizando los contenidos que nacen sin tráfico inicial.",
+                        correct: true
+                    },
+                    {
+                        text: "B) La restricción de los servidores centrales de las plataformas, los cuales apagan la distribución eclesiástica los fines de semana y noches por mantenimiento.",
+                        correct: false
+                    },
+                    {
+                        text: "C) La Ley de Autoridad del Canal: que prohíbe subir comunicados formales sin la validación manual previa de un moderador de contenido asignado en Silicon Valley.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. El destino de una publicación se fragua en su ventana inicial de incubación (15 a 30 minutos). Si no hay interacciones de arranque, el sistema decide archivar la publicación, haciendo inútil el esfuerzo de producción posterior."
+            },
+            {
+                tag: "Humanización Digital",
+                question: "Caso 7: Con el auge de la Inteligencia Artificial generativa, una parroquia plantea automatizar todo su blog y feeds de Instagram con versículos creados masivamente por bots. El voluntario de la pastoral propone, en cambio, videos crudos y reales sobre testimonios cotidianos de fe de la comunidad. ¿Cómo encaja esto en la pesca artesanal?",
+                options: [
+                    {
+                        text: "A) Que las fotos pixeladas y artesanales son más valoradas estéticamente por los algoritmos de las redes sociales.",
+                        correct: false
+                    },
+                    {
+                        text: "B) Que la autenticidad del testimonio real, imperfecto y humano prevalece y destaca frente a la avalancha de contenido industrial sintético y frío generado por IA.",
+                        correct: true
+                    },
+                    {
+                        text: "C) Que el uso de herramientas inteligentes está prohibido éticamente para cualquier fin pastoral o educativo según directrices de doctrina digital.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. En la era de la infoxicación sintética y la IA generativa masiva, la 'pesca artesanal' (el testimonio real y el encuentro persona a persona) se vuelve un bien escaso y codiciado. Los usuarios buscan autenticidad, calor y veracidad existencial."
+            },
+            {
+                tag: "Retención y Atención",
+                question: "Caso 8: Al editar un video pastoral para plataformas de formato vertical, colocas una introducción de 15 segundos con un logotipo diocesano estático en 3D acompañado de una sinfonía gregoriana lenta. En el panel de control ves un Skip Rate del 95% al segundo 3. ¿Cómo debiste reestructurar el video?",
+                options: [
+                    {
+                        text: "A) Implementar un 'Gancho' (Hook) visual y temático fuerte en los primeros 3 segundos para retener la atención inmediata del navegante y evitar el descarte del algoritmo.",
+                        correct: true
+                    },
+                    {
+                        text: "B) Añadir marcas de agua parpadeantes y subir al triple el volumen de la música para despertar forzadamente al usuario.",
+                        correct: false
+                    },
+                    {
+                        text: "C) Extender la duración del video a un mínimo de 30 minutos para forzar a la plataforma a catalogarlo en la categoría de largometrajes.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. Los primeros 3 segundos son críticos. Si el navegante los ignora, el algoritmo asume de inmediato que el material carece de valor educativo o recreativo y frena en seco toda distribución de forma irreversible."
+            },
+            {
+                tag: "Eclesiología Digital",
+                question: "Caso 9: Un influyente canal eclesial digital de debates ataca con ironía a otras iniciativas parroquiales argumentando que busca 'defender la verdad'. ¿Por qué la estrategia de pescar contra otros viola radicalmente la misión pastoral en redes?",
+                options: [
+                    {
+                        text: "A) Porque disminuye los márgenes de ganancia e ingresos publicitarios cruzados de la diócesis.",
+                        correct: false
+                    },
+                    {
+                        text: "B) Porque alimenta el tribalismo digital y la polarización impulsada por la rabia algorítmica, destruyendo la comunión eclesial y la cultura del encuentro propuesta por el Evangelio.",
+                        correct: true
+                    },
+                    {
+                        text: "C) Porque los algoritmos banean de forma inmediata los canales que utilicen la palabra de un obispo o sacerdote en tonos críticos.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. La pesca en el mar digital busca unir y convocar, no fracturar ni polarizar. Usar la indignación o el 'tribalismo' para ganar adeptos destruye la credibilidad del testimonio católico en lugar de construir el Reino de Dios."
+            },
+            {
+                tag: "Destino Pastoral",
+                question: "Caso 10: Tras meses de un impecable trabajo de red, el canal digital de tu pastoral acumula una audiencia fiel y activa de 10,000 suscriptores digitales en su canal de devocionales por WhatsApp. ¿Cuál debe ser la 'orilla final' de este embudo pastoral de pesca?",
+                options: [
+                    {
+                        text: "A) Retenerlos exclusivamente en el canal virtual y solicitarles likes recurrentes para expandir perpetuamente la marca en internet.",
+                        correct: false
+                    },
+                    {
+                        text: "B) Tender puentes y acompañarlos hacia el encuentro presencial y personal en la comunidad eclesial real, el servicio caritativo, los sacramentos y la Eucaristía.",
+                        correct: true
+                    },
+                    {
+                        text: "C) Convertirlos en editores digitales autónomos para que construyan sus propias comunidades sin vinculación diocesana alguna.",
+                        correct: false
+                    }
+                ],
+                explanation: "Correcto. El fin último de la pastoral digital no es digitalizar a los cristianos, sino evangelizar la vida entera del ser humano. La red digital es el canal, la orilla final es el encuentro transformador cara a cara, sacramental e insertado en la comunidad parroquial real."
+            }
+        ];
+
+        // --- STREAMING_CHUNK: Setting up game state variables... ---
+        // --- ESTADO DEL JUEGO ---
+        let currentQuestionIdx = 0;
+        let lives = 3;
+        let score = 0;
+        let selectedOptionIdx = null;
+
+        // --- CONTROLADORES DE PANTALLA ---
+        function startQuiz() {
+            playSound('success');
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // --- RENDERIZADO DE PREGUNTA ---
+        function renderQuestion() {
+            const data = quizData[currentQuestionIdx];
+            selectedOptionIdx = null;
+
+            // Actualizar textos básicos
+            document.getElementById('question-counter').innerText = `${currentQuestionIdx + 1} / ${quizData.length}`;
+            document.getElementById('question-tag').innerText = data.tag;
+            document.getElementById('question-text').innerText = data.question;
+
+            // Actualizar barra de progreso
+            const progressPct = ((currentQuestionIdx) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPct}%`;
+
+            // Renderizar vidas
+            renderLives();
+
+            // Ocultar feedback de la pregunta anterior
+            const feedbackPanel = document.getElementById('feedback-panel');
+            feedbackPanel.classList.add('hidden');
+            feedbackPanel.classList.remove('scale-100', 'opacity-100', 'border-emerald-500', 'bg-emerald-950/40', 'border-rose-500', 'bg-rose-950/40');
+
+            // Renderizar opciones
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            data.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left bg-bottle-900/40 hover:bg-bottle-500/30 border border-bottle-500/30 hover:border-gold-500/60 p-4 rounded-xl text-sm sm:text-base text-sand-100 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-gold-500/40 flex items-start space-x-3 group cursor-pointer`;
+                btn.onclick = () => selectOption(idx);
+                btn.id = `option-btn-${idx}`;
+
+                // Indicador de letra/opción
+                const prefix = document.createElement('span');
+                prefix.className = `flex-shrink-0 w-6 h-6 rounded-full bg-bottle-800 border border-bottle-500/60 text-[11px] font-bold text-sand-200 flex items-center justify-center group-hover:bg-gold-500 group-hover:text-bottle-900 group-hover:border-gold-500 transition-all duration-300`;
+                prefix.innerText = String.fromCharCode(65 + idx); // A, B, C
+
+                const textSpan = document.createElement('span');
+                textSpan.className = "flex-grow leading-relaxed";
+                textSpan.innerText = opt.text.substring(3); // Quitar el prefijo de texto duro para que se vea limpio
+
+                btn.appendChild(prefix);
+                btn.appendChild(textSpan);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // --- RENDERIZADO DE VIDAS ---
+        function renderLives() {
+            const container = document.getElementById('lives-container');
+            container.innerHTML = `<span class="text-sand-200 mr-1">Anzuelos:</span>`;
+            for (let i = 0; i < 3; i++) {
+                const icon = document.createElement('i');
+                if (i < lives) {
+                    icon.className = "fa-solid fa-anchor text-gold-500 animate-pulse";
+                } else {
+                    icon.className = "fa-solid fa-anchor text-bottle-500/40 opacity-40";
+                }
+                container.appendChild(icon);
+            }
+        }
+
+        // --- SELECCIÓN Y EVALUACIÓN DE RESPUESTA ---
+        function selectOption(idx) {
+            if (selectedOptionIdx !== null) return; // Evitar que responda dos veces la misma pregunta
+            selectedOptionIdx = idx;
+
+            const data = quizData[currentQuestionIdx];
+            const isCorrect = data.options[idx].correct;
+            const feedbackPanel = document.getElementById('feedback-panel');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackText = document.getElementById('feedback-text');
+            const nextBtnText = document.getElementById('next-btn-text');
+
+            // Desactivar punteros de las opciones
+            const optionsContainer = document.getElementById('options-container');
+            Array.from(optionsContainer.children).forEach((btn) => {
+                btn.classList.add('pointer-events-none');
+            });
+
+            if (isCorrect) {
+                // Éxito
+                score++;
+                playSound('success');
+                
+                // Estilo del botón seleccionado
+                const selBtn = document.getElementById(`option-btn-${idx}`);
+                selBtn.classList.remove('bg-bottle-900/40', 'border-bottle-500/30');
+                selBtn.classList.add('bg-emerald-950/60', 'border-emerald-500', 'shadow-glow-green', 'text-white');
+                selBtn.querySelector('span').classList.add('bg-emerald-500', 'text-white', 'border-emerald-400');
+
+                // Panel de feedback verde
+                feedbackPanel.classList.remove('hidden');
+                feedbackPanel.classList.add('border-emerald-500/40', 'bg-emerald-950/50', 'text-emerald-50');
+                feedbackIcon.className = "p-2.5 bg-emerald-500/20 rounded-xl text-emerald-400 mt-1";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-circle-check text-xl"></i>`;
+                feedbackTitle.innerText = "¡Misión Exitosa en la Red!";
+                feedbackText.innerText = data.explanation;
+            } else {
+                // Fallo
+                lives--;
+                playSound('error');
+
+                // Estilo del botón seleccionado incorrectamente
+                const selBtn = document.getElementById(`option-btn-${idx}`);
+                selBtn.classList.remove('bg-bottle-900/40', 'border-bottle-500/30');
+                selBtn.classList.add('bg-rose-950/60', 'border-rose-500', 'shake-animation');
+                selBtn.querySelector('span').classList.add('bg-rose-500', 'text-white', 'border-rose-400');
+
+                // Resaltar la opción correcta en verde sutil
+                const correctIdx = data.options.findIndex(opt => opt.correct);
+                const correctBtn = document.getElementById(`option-btn-${correctIdx}`);
+                correctBtn.classList.remove('border-bottle-500/30');
+                correctBtn.classList.add('border-emerald-500/60', 'bg-emerald-950/30');
+
+                // Restar vida e indicar animación sacudiendo la tarjeta
+                const card = document.getElementById('quiz-card');
+                card.classList.add('shake-animation');
+                setTimeout(() => card.classList.remove('shake-animation'), 400);
+
+                // Panel de feedback rojo
+                feedbackPanel.classList.remove('hidden');
+                feedbackPanel.classList.add('border-rose-500/40', 'bg-rose-950/50', 'text-rose-50');
+                feedbackIcon.className = "p-2.5 bg-rose-500/20 rounded-xl text-rose-400 mt-1";
+                feedbackIcon.innerHTML = `<i class="fa-solid fa-circle-xmark text-xl"></i>`;
+                feedbackTitle.innerText = "Nudo Débil / Pérdida de Cobertura";
+                feedbackText.innerText = `Incorrecto. ${data.explanation}`;
+            }
+
+            // Actualizar botón de avance si es el final de vidas o del quiz
+            if (lives <= 0) {
+                nextBtnText.innerText = "Ver Diagnóstico Final";
+            } else if (currentQuestionIdx === quizData.length - 1) {
+                nextBtnText.innerText = "Ver Análisis Final";
+            } else {
+                nextBtnText.innerText = "Siguiente Caso";
+            }
+
+            // Animar la aparición del feedback
+            setTimeout(() => {
+                feedbackPanel.classList.remove('scale-95', 'opacity-0');
+                feedbackPanel.classList.add('scale-100', 'opacity-100');
+            }, 50);
+
+            renderLives();
+        }
+
+        // --- AVANZAR PREGUNTA O TERMINAR ---
+        function nextQuestion() {
+            if (lives <= 0) {
+                endQuiz(false); // Derrota por falta de vidas
+                return;
+            }
+
+            currentQuestionIdx++;
+
+            if (currentQuestionIdx < quizData.length) {
+                renderQuestion();
+            } else {
+                endQuiz(true); // Victoria por completar el quiz
+            }
+        }
+
+        // --- STREAMING_CHUNK: Processing endgame stats and ranking... ---
+        // --- FIN DEL JUEGO (END GAME) ---
+        function endQuiz(completed) {
+            document.getElementById('question-screen').classList.add('hidden');
+            const resultsScreen = document.getElementById('results-screen');
+            resultsScreen.classList.remove('hidden');
+
+            const scoreText = document.getElementById('final-score');
+            const pctText = document.getElementById('final-percentage');
+            const rankTitle = document.getElementById('rank-title');
+            const rankDesc = document.getElementById('rank-description');
+            const finalIcon = document.getElementById('final-icon');
+            const trophyContainer = document.getElementById('trophy-container');
+
+            scoreText.innerText = `${score} / ${quizData.length}`;
+            const pct = Math.round((score / quizData.length) * 100);
+            pctText.innerText = `${pct}%`;
+
+            let rank = "";
+            let description = "";
+            let isGood = score >= 7;
+
+            if (lives <= 0) {
+                playSound('defeat');
+                rank = "Naufragio Algorítmico";
+                description = "Tus redes se rompieron debido a una mala estrategia de optimización y falta de colaboradores reales en los primeros 15 minutos. ¡El mar digital es exigente! Estudia los casos y vuelve a lanzar la barca.";
+                trophyContainer.className = "w-24 h-24 mx-auto bg-gradient-to-tr from-rose-600 to-rose-400 rounded-full flex items-center justify-center shadow-lg mb-4";
+                finalIcon.className = "fa-solid fa-circle-exclamation text-white text-4xl";
+            } else {
+                playSound('victory');
+                trophyContainer.className = "w-24 h-24 mx-auto bg-gradient-to-tr from-gold-500 to-gold-300 rounded-full flex items-center justify-center shadow-glow mb-4";
+                finalIcon.className = "fa-solid fa-trophy text-bottle-900 text-4xl animate-bounce";
+
+                if (score === 10) {
+                    rank = "Apóstol Tecnológico Multicanal";
+                    description = "¡Impecable! Conoces perfectamente la teología de la presencia Onlife, los pesos del algoritmo (DMs/Sends) y el verdadero valor de la pesca humana artesanal. Estás listo para liderar la evangelización diocesana global.";
+                } else if (score >= 8) {
+                    rank = "Timonel Avanzado de Almas";
+                    description = "Excelente analista digital. Comprendes cómo funciona la ventana crítica de retención de 3 segundos y valoras la autenticidad humana frente a la masificación de contenidos.";
+                } else if (score >= 6) {
+                    rank = "Pescador en Prácticas";
+                    description = "Tienes la disposición correcta, pero debes ajustar la tensión de las redes. Cuidado con descuidar las métricas de distribución reales o priorizar métricas de vanidad por encima de la conversión.";
+                } else {
+                    rank = "Grada de la Orilla";
+                    description = "Tus publicaciones corren el riesgo de quedarse estancadas en la orilla del feed. Necesitas movilizar urgentemente a tu comunidad de colaboradores y optimizar tus CTA para enviar más DMs.";
+                }
+            }
+
+            rankTitle.innerText = rank;
+            rankDesc.innerText = description;
+        }
+
+        // --- REINICIAR QUIZ ---
+        function restartQuiz() {
+            currentQuestionIdx = 0;
+            lives = 3;
+            score = 0;
+            selectedOptionIdx = null;
+
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+        }
+
+        // --- COPIAR RESULTADOS AL PORTAPAPELES ---
+        function shareResult() {
+            const pct = Math.round((score / quizData.length) * 100);
+            const text = `⚓ Pescadores en el Mar Digital (Lucas 5, 5)\n🎯 Completé el Quiz Desafío Algorítmico 2026.\n📊 Mi Puntuación: ${score}/10 almas pescadas (${pct}% de Conversión).\n🏆 Rango: ${document.getElementById('rank-title').innerText}.\n🚀 ¡Pon a prueba tu misión digital!`;
+            
+            // Usar comando alternativo recomendado por restricciones de portapapeles iframe
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                alert("¡Resultados copiados al portapapeles! Compártelos con tu comunidad.");
+            } catch (err) {
+                console.error("No se pudo copiar el texto", err);
+            }
+            document.body.removeChild(textarea);
+        }
+    </script>
+</body>
+</html>
